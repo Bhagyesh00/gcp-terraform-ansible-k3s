@@ -1,0 +1,58 @@
+---
+- name: Read the installed k3s version
+  ansible.builtin.command: /usr/local/bin/k3s --version
+  register: k3s_installed
+  changed_when: false
+  failed_when: false
+
+- name: Download the official k3s install script
+  ansible.builtin.get_url:
+    url: https://get.k3s.io
+    dest: /usr/local/bin/k3s-install.sh
+    owner: root
+    group: root
+    mode: "0755"
+  when: k3s_version not in k3s_installed.stdout | default('')
+
+- name: Install k3s (only when the pinned version is not installed)
+  ansible.builtin.command:
+    argv:
+      - /usr/local/bin/k3s-install.sh
+      - server
+      - --tls-san
+      - "{{ ansible_host }}"
+      - --write-kubeconfig-mode
+      - "600"
+  environment:
+    INSTALL_K3S_VERSION: "{{ k3s_version }}"
+  when: k3s_version not in k3s_installed.stdout | default('')
+  changed_when: true
+
+- name: Make sure k3s is running and starts at boot
+  ansible.builtin.service:
+    name: k3s
+    state: started
+    enabled: true
+
+- name: Wait until the node is Ready
+  ansible.builtin.command: /usr/local/bin/k3s kubectl wait --for=condition=Ready node --all --timeout=60s
+  register: k3s_ready
+  until: k3s_ready.rc == 0
+  retries: 10
+  delay: 6
+  changed_when: false
+
+- name: Fetch the kubeconfig to this machine
+  ansible.builtin.fetch:
+    src: /etc/rancher/k3s/k3s.yaml
+    dest: "{{ k3s_kubeconfig_dest }}"
+    flat: true
+
+- name: Point the kubeconfig at the VM external IP
+  ansible.builtin.replace:
+    path: "{{ k3s_kubeconfig_dest }}"
+    regexp: 'https://127\.0\.0\.1:6443'
+    replace: "https://{{ ansible_host }}:6443"
+    mode: "0600"
+  delegate_to: localhost
+  become: false

@@ -1,6 +1,6 @@
 TF := terraform -chdir=terraform
 
-.PHONY: init fmt validate
+.PHONY: init fmt validate lint plan apply inventory k3s destroy
 
 # Usage: make init BUCKET=YOUR-PROJECT-ID-tfstate
 init:
@@ -12,3 +12,24 @@ fmt:
 
 validate:
 	$(TF) validate
+
+lint:
+	cd terraform && tflint --init && tflint --recursive
+	cd ansible && ansible-lint
+	shellcheck scripts/*.sh
+
+plan:
+	$(TF) plan
+
+apply:
+	$(TF) apply
+
+inventory:
+	./scripts/make-inventory.sh
+
+k3s: inventory
+	cd ansible && ansible-playbook site.yml
+
+# Always run this at the end of a session
+destroy:
+	$(TF) destroy

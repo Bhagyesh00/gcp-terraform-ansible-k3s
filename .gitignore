@@ -13,3 +13,5 @@ ansible/inventory.ini
 *.pem
 *-key.json
 .env
+.ansible/
+.cache/

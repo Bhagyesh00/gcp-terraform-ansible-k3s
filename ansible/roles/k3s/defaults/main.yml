@@ -1,0 +1,5 @@
+---
+# Pinned k3s release. Check https://github.com/k3s-io/k3s/releases before you change it.
+k3s_version: "v1.37.3+k3s1"
+# The kubeconfig is fetched to the repo root. This file is ignored by git.
+k3s_kubeconfig_dest: "{{ playbook_dir }}/../kubeconfig"

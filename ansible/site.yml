@@ -1,0 +1,9 @@
+---
+- name: Harden the VM and install k3s
+  hosts: k3s
+  become: true
+  roles:
+    - role: harden
+      tags: [harden]
+    - role: k3s
+      tags: [k3s]
