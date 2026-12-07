@@ -1,0 +1,15 @@
+# Terraform: state can hold secrets; it lives in the GCS bucket
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.example
+crash.log
+# Kubernetes and Ansible: made on your laptop, never committed
+kubeconfig
+*.kubeconfig
+ansible/inventory.ini
+# Keys and local env
+*.pem
+*-key.json
+.env

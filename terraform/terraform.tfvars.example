@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (ignored by git) and fill in your values.
+project_id          = "YOUR-PROJECT-ID"
+my_ip_cidr          = "203.0.113.10/32"
+ssh_user            = "ubuntu"
+ssh_public_key_path = "~/.ssh/id_ed25519.pub"
+# region       = "asia-south1"
+# zone         = "asia-south1-a"
+# machine_type = "e2-medium"
