@@ -42,17 +42,19 @@
   delay: 6
   changed_when: false
 
-- name: Fetch the kubeconfig to this machine
-  ansible.builtin.fetch:
+# Read the file and write the changed copy in one step, so a second run
+# changes nothing. no_log: the kubeconfig holds the admin client key.
+- name: Read the kubeconfig on the VM
+  ansible.builtin.slurp:
     src: /etc/rancher/k3s/k3s.yaml
-    dest: "{{ k3s_kubeconfig_dest }}"
-    flat: true
+  register: k3s_kubeconfig_raw
+  no_log: true
 
-- name: Point the kubeconfig at the VM external IP
-  ansible.builtin.replace:
-    path: "{{ k3s_kubeconfig_dest }}"
-    regexp: 'https://127\.0\.0\.1:6443'
-    replace: "https://{{ ansible_host }}:6443"
+- name: Write the kubeconfig on this machine, pointed at the VM external IP
+  ansible.builtin.copy:
+    content: "{{ k3s_kubeconfig_raw.content | b64decode | regex_replace('https://127\\.0\\.0\\.1:6443', 'https://' ~ ansible_host ~ ':6443') }}"
+    dest: "{{ k3s_kubeconfig_dest }}"
     mode: "0600"
   delegate_to: localhost
   become: false
+  no_log: true

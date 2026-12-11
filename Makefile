@@ -27,8 +27,9 @@ apply:
 inventory:
 	./scripts/make-inventory.sh
 
+# ANSIBLE_CONFIG: Ansible skips ansible.cfg in a world-writable folder (such as /mnt/c in WSL)
 k3s: inventory
-	cd ansible && ansible-playbook site.yml
+	cd ansible && ANSIBLE_CONFIG=ansible.cfg ansible-playbook site.yml
 
 # Always run this at the end of a session
 destroy:

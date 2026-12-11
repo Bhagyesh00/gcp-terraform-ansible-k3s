@@ -4,13 +4,14 @@ module "network" {
   my_ip_cidr = var.my_ip_cidr
 }
 
-# Own service account, not the default compute one (which has the broad Editor role)
+# Own service account, not the default compute one (which often has the broad Editor role)
 resource "google_service_account" "vm" {
   account_id   = "k3s-vm"
   display_name = "k3s demo VM"
 }
 
-# Least privilege: the VM may only write logs and metrics
+# Least privilege: the VM may write logs and metrics, and read one
+# Artifact Registry repository (artifact-registry.tf)
 resource "google_project_iam_member" "vm_logs" {
   project = var.project_id
   role    = "roles/logging.logWriter"

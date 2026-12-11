@@ -9,8 +9,8 @@ variable "my_ip_cidr" {
   description = "Your public IP as a /32 CIDR, for SSH and the k3s API. Example: 203.0.113.10/32"
 
   validation {
-    condition     = can(cidrhost(var.my_ip_cidr, 0)) && var.my_ip_cidr != "0.0.0.0/0"
-    error_message = "my_ip_cidr must be a valid CIDR such as 203.0.113.10/32, and not 0.0.0.0/0."
+    condition     = can(cidrhost(var.my_ip_cidr, 0)) && endswith(var.my_ip_cidr, "/32") && !can(regex(":", var.my_ip_cidr))
+    error_message = "my_ip_cidr must be one IPv4 address as /32, such as 203.0.113.10/32."
   }
 }
 
@@ -40,6 +40,6 @@ variable "ssh_public_key_path" {
 variable "machine_type" {
   type        = string
   description = "Compute Engine machine type"
-  # e2-medium has 4 GB RAM. k3s plus a few pods needs about 4 GB.
+  # e2-medium: 2 vCPU and 4 GB RAM. k3s needs at least 2 GB; the rest is room for a few pods.
   default = "e2-medium"
 }
