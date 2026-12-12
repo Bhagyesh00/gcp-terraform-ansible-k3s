@@ -160,4 +160,6 @@ Not tested: `terraform apply` on a real project, a GitHub Actions run (the check
 
 ## What I learned
 
-<!-- Owner: write 3 short points in your own words before you push. -->
+- A validation that blocks only `0.0.0.0/0` is not enough: `1.2.3.4/0` opens the same ports to everyone. `my_ip_cidr` now accepts only one IPv4 address as `/32`.
+- Ansible `fetch` followed by `replace` on the same file reports a change on every run. Reading with `slurp` and writing once with `copy` makes a second run report `changed=0`.
+- In a public repository the GitHub Actions log is public too. A plan prints values such as the allowed IP, so that value is a secret, not a variable.
